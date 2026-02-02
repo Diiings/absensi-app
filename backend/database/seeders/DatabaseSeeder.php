@@ -6,19 +6,14 @@ use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use App\Models\Employee;
+use App\Models\Holiday;
 
 class DatabaseSeeder extends Seeder
 {
     public function run()
     {
-        // 1. Buat User Admin untuk Login
-        User::create([
-            'name' => 'Admin HR',
-            'email' => 'admin@kantor.com',
-            'password' => bcrypt('password123'), // Passwordnya 'password123'
-        ]);
-
-        // 2. Buat 15 Data Pegawai Dummy
-        Employee::factory(15)->create();
+        Holiday::create(['date' => '2026-01-01', 'description' => 'Tahun Baru Masehi']);
+        Holiday::create(['date' => '2026-08-17', 'description' => 'Hari Kemerdekaan RI']);
+        Holiday::create(['date' => '2026-12-25', 'description' => 'Hari Raya Natal']);
     }
 }

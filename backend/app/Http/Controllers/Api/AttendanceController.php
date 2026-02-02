@@ -7,6 +7,7 @@ use App\Models\Attendance;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Models\Holiday;
 
 class AttendanceController extends Controller
 {
@@ -28,13 +29,21 @@ class AttendanceController extends Controller
         // Hitung hari kerja dalam bulan tersebut (Senin-Jumat)
         $startOfMonth = Carbon::createFromDate($year, $month, 1);
         $daysInMonth = $startOfMonth->daysInMonth;
+
+        // 1. AMBIL DAFTAR TANGGAL MERAH DI BULAN INI
+        $holidays = Holiday::whereMonth('date', $month)
+                           ->whereYear('date', $year)
+                           ->pluck('date') // Ambil kolom tanggalnya saja
+                           ->toArray(); 
+
         $workingDays = 0;
 
         for ($i = 1; $i <= $daysInMonth; $i++) {
             $date = Carbon::createFromDate($year, $month, $i);
-            // Cek apakah hari ini bukan Sabtu (6) atau Minggu (0)
-            if (!$date->isWeekend()) {
-                // Opsional: Tambahkan logika cek hari libur nasional di sini
+            $dateString = $date->format('Y-m-d'); // Format ke string agar bisa dicek di array
+
+            // Jika BUKAN Sabtu/Minggu (Weekend) DAN BUKAN Tanggal Merah (Holiday)
+            if (!$date->isWeekend() && !in_array($dateString, $holidays)) {
                 $workingDays++;
             }
         }
